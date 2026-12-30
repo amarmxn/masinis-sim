@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Masinis Parahyangan</title>
+<meta name="claude:search" content="Simulator kereta api 3D di rute asli: KA Parahyangan Bandung–Gambir (CC206), KA Feeder KCIC Bandung–Cimahi–Padalarang, dan kereta lokal Bandung Raya Padalarang–Cicalengka (CC201). Pemain menjadi masinis, mengatur gas dan rem, mematuhi batas kecepatan dan sinyal, lalu berhenti tepat di stasiun. Medan, rel, jembatan, terowongan, dan bangunan dibuat dari data peta asli. Train driving simulator, Indonesia.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="fade"></div>
+
+<section id="load"><h1>Masinis Parahyangan</h1><p id="loadT">Menyiapkan kereta</p><div class="bar"><i id="loadB"></i></div></section>
+
+<section id="menu" hidden>
+  <header><h1>Masinis Parahyangan</h1><p id="mT"></p></header>
+  <div class="panel">
+    <h2>Pilih kereta dan rute</h2>
+    <div id="kereta" role="radiogroup" aria-label="Kereta dan rute"></div>
+    <div class="row head"><h2>Pilih stasiun berhenti</h2><div class="seg" id="preset"><button data-p="4" class="on">4 stasiun</button><button data-p="all">Semua</button></div></div>
+    <svg id="prof" role="group" aria-label="Profil ketinggian rute dan pilihan stasiun"></svg>
+    <p class="hint">Ketuk stasiun untuk menambah atau melewati. Stasiun menyala paling kiri adalah tempat mulai.</p>
+    <div class="row opts">
+      <label>Berangkat<select id="oTime"><option value="5.6">05.36, matahari terbit</option><option value="8.5" selected>08.30, pagi</option><option value="12.5">12.30, siang</option><option value="16.1">16.06, sore</option><option value="19.5">19.30, malam</option></select></label>
+      <label>Cuaca<select id="oWx"><option value="cerah">Cerah berawan</option><option value="hujan">Hujan</option><option value="kabut">Kabut</option></select></label>
+      <label>Grafis<select id="oQ"><option value="0">Ringan</option><option value="1">Sedang</option><option value="2">Tinggi</option></select></label>
+      <button id="go" class="primary">Berangkat</button>
+    </div>
+    <p class="hint" id="sum"></p>
+  </div>
+  <p class="credit">Rel, jalan, dan bangunan © kontributor <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> lewat <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>. Medan: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>. Tutupan lahan: <a href="https://esa-worldcover.org" target="_blank" rel="noopener">ESA WorldCover 2021</a>. Bukan produk resmi KAI.</p>
+</section>
+
+<div id="hud" hidden>
+  <div id="next"><small id="nT">Stasiun berikutnya</small><b id="nN"></b><span id="nD"></span><span id="nS"></span></div>
+  <div id="tools"><span id="clock"></span><button id="bCam" title="Ganti kamera (C)">Kamera</button><button id="bMap" title="Peta rute (M)">Peta</button><button id="bAuto" title="Asisten masinis (A)">Asisten</button><button id="bSnd" title="Suara (N)">Suara</button><button id="bHud" title="Sembunyikan HUD (H)" aria-label="Sembunyikan HUD">HUD</button><button id="bMenu" title="Kembali ke menu dan ganti kereta">Menu</button><button id="bPause" title="Jeda (P)">Jeda</button></div>
+  <button id="bShow" title="Tampilkan HUD (H)">Tampilkan HUD</button>
+  <canvas id="mini" width="360" height="360"></canvas>
+  <div id="msg" role="status"></div>
+  <div class="lever" id="lGas"><span>Gas</span><div class="track"><i></i><b>0</b></div></div>
+  <div class="lever" id="lRem"><span>Rem</span><div class="track"><i></i><b>5</b></div></div>
+  <div id="dash">
+    <div id="warp"><button data-w="1" class="on">1×</button><button data-w="3">3×</button><button data-w="8">8×</button><button data-w="20">20×</button></div>
+    <canvas id="dial" width="480" height="300"></canvas>
+    <div class="row"><button id="bHorn">Klakson</button><button id="bDoor">Buka pintu</button><button id="bRev">Maju</button></div>
+  </div>
+</div>
+
+<section id="big" hidden><canvas id="bigC"></canvas><button id="bigX">Tutup peta</button></section>
+<section id="pause" hidden><div class="panel"><h2 id="pT">Jeda</h2>
+  <dl><dt>W / S</dt><dd>gas naik / turun</dd><dt>↑ / ↓</dt><dd>rem lepas / tambah</dd><dt>B</dt><dd>rem darurat</dd><dt>Spasi</dt><dd>klakson</dd><dt>O</dt><dd>pintu</dd><dt>R</dt><dd>maju / mundur</dd><dt>C</dt><dd>kamera, geser untuk menoleh</dd><dt>1–4</dt><dd>percepat waktu</dd><dt>A</dt><dd>asisten mengemudi sendiri</dd><dt>M</dt><dd>peta</dd><dt>H</dt><dd>sembunyikan / tampilkan HUD</dd></dl>
+  <div class="row"><button id="pGo" class="primary">Lanjut</button><button id="pEnd">Ganti kereta (ke menu)</button></div></div></section>
+<section id="end" hidden><div class="panel"><h2 id="eT"></h2><p id="eS"></p><table><thead><tr><th>Stasiun</th><th>Posisi</th><th>Waktu</th><th>Nilai</th></tr></thead><tbody id="eB"></tbody></table><p id="eX"></p><div class="row"><button id="eGo" class="primary">Main lagi</button><button id="eMenu">Ganti kereta (ke menu)</button></div></div></section>
+
+<script src="js/three.min.js"></script>
+<script src="js/pbr.js"></script>
+<script src="js/world.js"></script>
+<script src="js/instan.js"></script>
+<script src="js/line.js"></script>
+<script src="js/train.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/interior.js"></script>
+<script src="js/cc201.js"></script>
+<script src="js/feeder.js"></script>
+<script src="js/interior2.js"></script>
+<script src="js/people.js"></script>
+<script src="js/stasiun.js"></script>
+<script src="js/kcic.js"></script>
+<script src="js/kota.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/layanan.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
