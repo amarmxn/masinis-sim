@@ -16,6 +16,7 @@ Simulator kereta 3D dengan tiga pilihan: KA Parahyangan Bandung–Gambir (CC206)
 - `js/feeder.js` KA Feeder KCIC (KRDE INKA ME204)
 - `js/interior2.js` kabin dan ruang penumpang CC201/lokal dan Feeder
 - `js/layanan.js` daftar kereta: peta, perhentian, tenaga, ciri suara
+- `js/orang.js` bentuk penumpang per jenis (karyawan, ibu dan anak, keluarga, mahasiswa, kakek-nenek) dan susunan rombongannya
 - `js/people.js` penumpang di peron, antrean, pintu kereta
 - `js/sound.js` semua suara, disintesis langsung
 - `js/game.js` menu, aturan, skor, kamera, peta, kendali
