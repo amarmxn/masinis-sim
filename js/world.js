@@ -388,6 +388,7 @@ const World = {
       const n = d.getUint16(p, true), pt = []; p += 2;
       for (let i = 0; i < n; i++) pt.push([d.getInt32(p + i * 8, true) / 50, d.getInt32(p + n * 8 + i * 4, true) / 50, d.getInt32(p + i * 8 + 4, true) / 50, d.getUint8(p + n * 12 + i)]); p += n * 13;
       for (const q of pt) this.occ(t, q[0], q[2], 6); trackTo(bed, rail, pt);
+      for (const [i, k] of [[0, 1], [n - 1, n - 2]]) if (pt[i][3] & 4) { const a = pt[i], b = pt[k], l = Math.hypot(a[0] - b[0], a[2] - b[2]) || 1, x = (a[0] - b[0]) / l, z = (a[2] - b[2]) / l, yaw = Math.atan2(-x, -z), P = (u, h, v) => [a[0] - x * u - z * v, a[1] + h, a[2] - z * u + x * v]; for (const e of [-.6, .6]) { beamTo(st, P(.2, -.1, e), P(.9, 1, e), .14, [.3, .12, .08]); beamTo(st, P(2.3, -.1, e), P(.9, 1, e), .12, [.3, .12, .08]); } for (let j = 0; j < 5; j++) { const q = P(1, 1, (j - 2) * .46); boxTo(st, q[0], q[1], q[2], .46, .34, .2, yaw, j % 2 ? [.8, .8, .78] : [.6, .03, .03]); } } // ujung buntu: sepur badug
       // geladak untuk rel lain di atas jembatan
       for (let i = 0; i < n - 1; i++) if (pt[i][3] & 1) {
         const a = pt[i], b = pt[i + 1], yaw = Math.atan2(-(b[0] - a[0]), -(b[2] - a[2])), L = Math.hypot(b[0] - a[0], b[2] - a[2]); boxTo(st, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 1.15, (a[2] + b[2]) / 2, 3.7, 1.5, L + .3, yaw, [.36, .37, .36]);
@@ -507,7 +508,7 @@ const World = {
       if (r && (r.d < 7.5 || Stasiun.kena(wx, wz, 2))) continue; if (t.occ[(z / 8 | 0) * 125 + (x / 8 | 0)] && c !== 0) continue; if (t.occ[(z / 8 | 0) * 125 + (x / 8 | 0)] && R() < .85) continue;
       const pr = [.95, .42, .055, .5, .12][c]; if (R() > pr) continue;
       const u = R(); let k = c === 0 ? (u < .4 ? 0 : u < .8 ? 1 : u < .9 ? 2 : u < .95 ? 3 : 4) : c === 3 ? (u < .5 ? 0 : u < .66 ? 2 : u < .85 ? 3 : 4) : c === 2 ? (u < .35 ? 2 : u < .7 ? 3 : 0) : (u < .3 ? 0 : u < .42 ? 2 : u < .55 ? 3 : 4);
-      const w = R(); if (k === 1 && w < .22) k = 6; else if (k < 2 && w > (c === 0 ? .8 : .9)) k = 5; if (r && r.d < 11 && (k < 3 || k > 4) || k === 6 && r && r.d < 16) k = 4; if (this.jalanDi(wx, wz) || r && r.d < 60 && RailIx.dist(wx, wz) < 5) continue; L[k].push(x, Tiles.ground(wx, wz) - .15, z, .65 + R() * .65, R() * 6.28, R());
+      const w = R(); if (k === 1 && w < .22) k = 6; else if (k < 2 && w > (c === 0 ? .8 : .9)) k = 5; if (r && r.d < 11 && (k < 3 || k > 4) || k === 6 && r && r.d < 16) k = 4; if (this.jalanDi(wx, wz) || Kcic.on && wx > 28700 && wx < 32100 && Kcic.near(wx, wz, 9) || r && r.d < 60 && RailIx.dist(wx, wz) < 5) continue; L[k].push(x, Tiles.ground(wx, wz) - .15, z, .65 + R() * .65, R() * 6.28, R());
     }
     L.forEach((a, k) => a.length && Ins.tanam(t.g, 'p' + k, t.x, t.z, a, (c, v, w) => { const q = w > .93 ? .3 : 0; c[0] = .72 + v * .5 + q; c[1] = .82 + v * .32 + w * .1; c[2] = .6 + v * .4 - q * .5; }));
     t.occ = null;
